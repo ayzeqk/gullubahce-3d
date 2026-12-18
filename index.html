@@ -34,12 +34,19 @@
       width: 310px;
       max-height: calc(100vh - 32px);
       overflow-y: auto;
-      background: rgba(26, 23, 20, 0.88);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(212, 184, 140, 0.25);
-      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(28, 25, 22, 0.34) 48%, rgba(255, 255, 255, 0.14) 100%);
+      backdrop-filter: blur(22px) saturate(175%) brightness(1.05);
+      -webkit-backdrop-filter: blur(22px) saturate(175%) brightness(1.05);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 20px;
       padding: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.32),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+        inset 1.5px 0 1px rgba(255, 255, 255, 0.32),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.26),
+        inset 0 0 26px rgba(255, 255, 255, 0.10);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
       z-index: 10;
       transition: transform 0.25s ease, opacity 0.2s ease;
     }
@@ -53,15 +60,21 @@
       top: 16px;
       left: 16px;
       z-index: 20;
-      background: rgba(26, 23, 20, 0.9);
-      color: #f3d9b1;
-      border: 1px solid rgba(212, 184, 140, 0.35);
-      border-radius: 9px;
-      padding: 8px 13px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, rgba(28, 25, 22, 0.38) 100%);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      color: #fff6e8;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 8px 15px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.25);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
       display: none;
     }
     .panel-toggle-btn.visible { display: block; }
@@ -71,12 +84,13 @@
       margin-bottom: 8px;
     }
     .panel-collapse-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #d8c7ae;
-      border: 1px solid rgba(212, 184, 140, 0.22);
-      border-radius: 6px;
-      padding: 4px 10px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+      color: #fff6e8;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      border-radius: 999px;
+      padding: 4px 12px;
       font-size: 11.5px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
       cursor: pointer;
     }
     .panel h1 {
@@ -126,25 +140,29 @@
       gap: 6px;
     }
     button {
-      background: rgba(255, 255, 255, 0.07);
-      color: #f4efe6;
-      border: 1px solid rgba(212, 184, 140, 0.22);
-      border-radius: 7px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+      color: #fff8ee;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
       padding: 7px 9px;
       font-size: 12px;
       cursor: pointer;
       transition: all 0.15s ease;
       text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     }
     button:hover {
-      background: rgba(212, 184, 140, 0.22);
-      border-color: rgba(212, 184, 140, 0.55);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.12));
+      border-color: rgba(255, 255, 255, 0.55);
     }
     button.active {
-      background: #b88446;
-      border-color: #e3b87d;
+      background: linear-gradient(145deg, rgba(227, 178, 112, 0.88), rgba(184, 132, 70, 0.82));
+      border-color: rgba(255, 236, 200, 0.8);
       color: #1a1510;
       font-weight: 600;
+      text-shadow: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 4px 12px rgba(0, 0, 0, 0.2);
     }
     .btn-export {
       width: 100%;
@@ -259,24 +277,32 @@
       position: absolute;
       bottom: 16px;
       right: 16px;
-      background: rgba(26, 23, 20, 0.85);
-      border: 1px solid rgba(212, 184, 140, 0.25);
-      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(28, 25, 22, 0.36));
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 14px;
       padding: 10px 14px;
       font-size: 12px;
-      color: #e8d6bc;
+      color: #fff6e8;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.58);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
       pointer-events: none;
     }
     .hint {
       position: absolute;
       bottom: 16px;
       left: 16px;
-      background: rgba(26, 23, 20, 0.78);
-      border: 1px solid rgba(212, 184, 140, 0.18);
-      border-radius: 8px;
-      padding: 7px 12px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.20), rgba(28, 25, 22, 0.34));
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 999px;
+      padding: 7px 14px;
       font-size: 11.5px;
-      color: #c7baa7;
+      color: #f5efe6;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
       pointer-events: none;
     }
     .hint-mobile { display: none; }
@@ -304,11 +330,12 @@
         position: sticky;
         top: 0;
         z-index: 5;
-        background: rgba(26, 23, 20, 0.96);
-        backdrop-filter: blur(8px);
+        background: linear-gradient(180deg, rgba(28, 25, 22, 0.58), rgba(28, 25, 22, 0.36));
+        backdrop-filter: blur(18px) saturate(165%);
+        -webkit-backdrop-filter: blur(18px) saturate(165%);
         margin: 0 -12px 8px;
         padding: 10px 12px 6px;
-        border-bottom: 1px solid rgba(212, 184, 140, 0.16);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.24);
       }
       .section-title {
         font-size: 10px;
