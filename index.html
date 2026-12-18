@@ -3332,7 +3332,7 @@
     triIslandShape.lineTo(-13, 36);
     triIslandShape.closePath();
     const triIslandGeo = new THREE.ExtrudeGeometry(triIslandShape, { depth: 0.16, bevelEnabled: false });
-    const triIsland = new THREE.Mesh(triIslandGeo, matGrass);
+    const triIsland = new THREE.Mesh(triIslandGeo, matLeafIsland);
     triIsland.rotation.x = Math.PI / 2;
     triIsland.position.y = 0.16;
     triIsland.receiveShadow = true;
