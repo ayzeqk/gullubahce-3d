@@ -759,8 +759,8 @@
 
       <div class="section-title">Güneş Açısı</div>
       <div class="slider-row">
-        <label><span>Güneş Yönü</span><span id="sun-val">Öğleden Sonra</span></label>
-        <input type="range" id="sun-slider" min="15" max="165" value="55" />
+        <label><span>Güllübahçe Güneş Saati</span><span id="sun-val">14:00 · G-Batı (44°)</span></label>
+        <input type="range" id="sun-slider" min="6.5" max="18.5" step="0.25" value="14" />
       </div>
 
       <button class="btn-plan" id="btn-show-plan">Güncel 2D Kat Planını Göster</button>
@@ -838,8 +838,8 @@
 
       <div class="section-title">Güneş Açısı</div>
       <div class="slider-row">
-        <label><span>Güneş Yönü</span><span id="sun-val-12">Öğleden Sonra</span></label>
-        <input type="range" id="sun-slider-12" min="15" max="165" value="55" />
+        <label><span>Güllübahçe Güneş Saati</span><span id="sun-val-12">14:00 · G-Batı (44°)</span></label>
+        <input type="range" id="sun-slider-12" min="6.5" max="18.5" step="0.25" value="14" />
       </div>
 
       <button class="btn-plan" id="btn-show-plan-12">12×10 m Kat Planını Göster</button>
@@ -903,8 +903,8 @@
 
       <div class="section-title">Güneş Açısı</div>
       <div class="slider-row">
-        <label><span>Güneş Yönü</span><span id="sun-val-16">Öğleden Sonra</span></label>
-        <input type="range" id="sun-slider-16" min="15" max="165" value="55" />
+        <label><span>Güllübahçe Güneş Saati</span><span id="sun-val-16">14:00 · G-Batı (44°)</span></label>
+        <input type="range" id="sun-slider-16" min="6.5" max="18.5" step="0.25" value="14" />
       </div>
 
       <button class="btn-plan" id="btn-show-plan-16">16×10 m Kat Planını Göster</button>
@@ -955,8 +955,8 @@
 
       <div class="section-title">Güneş Açısı</div>
       <div class="slider-row">
-        <label><span>Güneş Yönü</span><span id="sun-val-seyir">Öğleden Sonra</span></label>
-        <input type="range" id="sun-slider-seyir" min="15" max="165" value="55" />
+        <label><span>Güllübahçe Güneş Saati</span><span id="sun-val-seyir">14:00 · G-Batı (44°)</span></label>
+        <input type="range" id="sun-slider-seyir" min="6.5" max="18.5" step="0.25" value="14" />
       </div>
 
       <button class="btn-export" id="btn-export-obj-seyir">Seyir Terasını İndir (.OBJ)</button>
@@ -1007,8 +1007,8 @@
 
       <div class="section-title">Güneş Açısı</div>
       <div class="slider-row">
-        <label><span>Güneş Yönü</span><span id="sun-val-ticaret">Öğleden Sonra</span></label>
-        <input type="range" id="sun-slider-ticaret" min="15" max="165" value="55" />
+        <label><span>Güllübahçe Güneş Saati</span><span id="sun-val-ticaret">14:00 · G-Batı (44°)</span></label>
+        <input type="range" id="sun-slider-ticaret" min="6.5" max="18.5" step="0.25" value="14" />
       </div>
 
       <button class="btn-export" id="btn-export-obj-ticaret">Ticaret Meydanını İndir (.OBJ)</button>
@@ -1263,6 +1263,39 @@
     sunLight.shadow.camera.bottom = -d;
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
+
+    // Güllübahçe (Söke/Aydın: 37.657° K, 27.295° D) Gerçek Güneş Yörüngesi Fonksiyonu
+    // Sahne yönleri: Kuzey = -Z, Güney = +Z, Doğu = +X, Batı = -X
+    function updateGullubahceSun(hour) {
+      const lat = 37.657 * Math.PI / 180;
+      const decl = 0; // Ekinoks / yıllık ortalama deklinasyon
+      const H = (hour - 12) * 15 * Math.PI / 180;
+      const sinAlt = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(H);
+      const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+      const up = Math.sin(alt);
+      const east = -Math.cos(decl) * Math.sin(H);
+      const south = Math.sin(lat) * Math.cos(decl) * Math.cos(H) - Math.cos(lat) * Math.sin(decl);
+      const dist = 36;
+      sunLight.position.set(east * dist, Math.max(up * dist, 2.5), south * dist);
+      sunLight.intensity = 1.2 + Math.max(0, up) * 0.85;
+
+      const hh = Math.floor(hour);
+      const mm = Math.round((hour - hh) * 60);
+      const timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      const altDeg = Math.max(0, Math.round((alt * 180) / Math.PI));
+      const dirStr = hour < 10.5 ? 'Doğu' : hour < 11.75 ? 'G-Doğu' : hour <= 12.25 ? 'Güney' : hour <= 14.5 ? 'G-Batı' : 'Batı';
+      const label = `${timeStr} · ${dirStr} (${altDeg}°)`;
+
+      ['sun-slider', 'sun-slider-12', 'sun-slider-16', 'sun-slider-seyir', 'sun-slider-ticaret'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = hour;
+      });
+      ['sun-val', 'sun-val-12', 'sun-val-16', 'sun-val-seyir', 'sun-val-ticaret'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+    }
+    updateGullubahceSun(14.0);
 
     const fillLight = new THREE.DirectionalLight(0xd0e2f2, 0.45);
     fillLight.position.set(-14, 8, -12);
@@ -2161,14 +2194,9 @@
       trees10Ayrik.visible = e.target.checked;
     });
 
-    // --- Güneş Açısı ---
-    const sunSlider = document.getElementById('sun-slider');
-    const sunVal = document.getElementById('sun-val');
-    sunSlider.addEventListener('input', () => {
-      const deg = Number(sunSlider.value);
-      const rad = (deg * Math.PI) / 180;
-      sunLight.position.set(Math.cos(rad) * 20, Math.sin(rad) * 22 + 4, 14);
-      sunVal.textContent = deg < 55 ? 'Sabah' : deg < 115 ? 'Öğlen' : 'Akşamüstü';
+    // --- Güllübahçe Gerçek Güneş Yörüngesi Kontrolleri ---
+    ['sun-slider', 'sun-slider-12', 'sun-slider-16', 'sun-slider-seyir', 'sun-slider-ticaret'].forEach(id => {
+      document.getElementById(id).addEventListener('input', e => updateGullubahceSun(Number(e.target.value)));
     });
 
     // --- Giriş Ekranı ---
@@ -2892,12 +2920,7 @@
     document.getElementById('toggle-16-floor2').addEventListener('change', e => g16Floor2.forEach(g => g.visible = e.target.checked));
     document.getElementById('toggle-16-roof').addEventListener('change', e => g16Roof.forEach(g => g.visible = e.target.checked));
 
-    document.getElementById('sun-slider-16').addEventListener('input', e => {
-      const deg = Number(e.target.value);
-      const rad = (deg * Math.PI) / 180;
-      sunLight.position.set(Math.cos(rad) * 20, Math.sin(rad) * 22 + 4, 14);
-      document.getElementById('sun-val-16').textContent = deg < 55 ? 'Sabah' : deg < 115 ? 'Öğlen' : 'Akşamüstü';
-    });
+
 
     document.getElementById('btn-export-obj-16').addEventListener('click', () => {
       const exporter = new OBJExporter();
@@ -3297,12 +3320,7 @@
     document.getElementById('toggle-seyir-contours').addEventListener('change', e => seyirContoursGroup.visible = e.target.checked);
     document.getElementById('toggle-seyir-trees').addEventListener('change', e => seyirTreesGroup.visible = e.target.checked);
 
-    document.getElementById('sun-slider-seyir').addEventListener('input', e => {
-      const deg = Number(e.target.value);
-      const rad = (deg * Math.PI) / 180;
-      sunLight.position.set(Math.cos(rad) * 24, Math.sin(rad) * 26 + 8, 16);
-      document.getElementById('sun-val-seyir').textContent = deg < 55 ? 'Sabah' : deg < 115 ? 'Öğlen' : 'Akşamüstü';
-    });
+
 
     document.getElementById('btn-export-obj-seyir').addEventListener('click', () => {
       const exporter = new OBJExporter();
@@ -3611,12 +3629,7 @@
     document.getElementById('toggle-ticaret-parking').addEventListener('change', e => ticaretParkingGroup.visible = e.target.checked);
     document.getElementById('toggle-ticaret-trees').addEventListener('change', e => ticaretTreesGroup.visible = e.target.checked);
 
-    document.getElementById('sun-slider-ticaret').addEventListener('input', e => {
-      const deg = Number(e.target.value);
-      const rad = (deg * Math.PI) / 180;
-      sunLight.position.set(Math.cos(rad) * 28, Math.sin(rad) * 28 + 8, 20);
-      document.getElementById('sun-val-ticaret').textContent = deg < 55 ? 'Sabah' : deg < 115 ? 'Öğlen' : 'Akşamüstü';
-    });
+
 
     document.getElementById('btn-export-obj-ticaret').addEventListener('click', () => {
       const exporter = new OBJExporter();
@@ -3688,12 +3701,7 @@
     });
     document.getElementById('toggle-16-trees').addEventListener('change', e => trees16Group.visible = e.target.checked);
 
-    document.getElementById('sun-slider-12').addEventListener('input', e => {
-      const deg = Number(e.target.value);
-      const rad = (deg * Math.PI) / 180;
-      sunLight.position.set(Math.cos(rad) * 20, Math.sin(rad) * 22 + 4, 14);
-      document.getElementById('sun-val-12').textContent = deg < 55 ? 'Sabah' : deg < 115 ? 'Öğlen' : 'Akşamüstü';
-    });
+
 
     document.getElementById('btn-export-obj-12').addEventListener('click', () => {
       const exporter = new OBJExporter();
