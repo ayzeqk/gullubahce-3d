@@ -622,6 +622,21 @@
         font-size: 12.5px;
       }
     }
+    .intro-authors {
+      margin-top: 16px;
+      font-size: 10px;
+      letter-spacing: 0.10em;
+      line-height: 1.5;
+      color: rgba(232, 216, 194, 0.72);
+      opacity: 0;
+      animation: introFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.95s forwards;
+    }
+    @media (max-width: 920px) and (orientation: landscape) {
+      .intro-authors {
+        margin-top: 10px;
+        font-size: 9px;
+      }
+    }
   </style>
   <script type="importmap">
     {
@@ -646,7 +661,12 @@
       <div class="intro-main">
         <div class="intro-title">GÜLLÜBAHÇE KENTSEL TASARIM PROJESİ</div>
         <div class="intro-subtitle">KONUT VE DONATI TİPOLOJİLERİ KESİT VE MODELLEMELERİ</div>
-        <button class="intro-enter-btn" id="btn-enter-site">3D Modelleri İncele →</button>
+        <button class="intro-enter-btn" id="btn-enter-site">İNCELE</button>
+        <div class="intro-authors">
+          HAZIRLAYANLAR<br />
+          NİYAZİ ANIL DOĞAN<br />
+          AYBARS SÖNMEZ
+        </div>
       </div>
     </div>
   </div>
