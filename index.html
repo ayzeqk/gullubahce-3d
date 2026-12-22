@@ -390,6 +390,110 @@
     }
     .hint-mobile { display: none; }
 
+
+    .mobile-nav-dock {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 18;
+      width: min(94vw, 440px);
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .mobile-nav-dock.hidden {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none !important;
+    }
+    .mobile-quick-zones {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(24, 21, 18, 0.44));
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+      pointer-events: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mobile-quick-zones::-webkit-scrollbar { display: none; }
+    .mobile-quick-zones button {
+      flex: 0 0 auto;
+      min-height: 28px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .mobile-quick-zones button.mq-mode {
+      background: linear-gradient(145deg, rgba(124, 192, 240, 0.40), rgba(68, 136, 192, 0.32));
+      border-color: rgba(168, 218, 255, 0.65);
+    }
+    .mobile-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(24, 21, 18, 0.48));
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.44);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      pointer-events: auto;
+    }
+    .mobile-nav-bar .nav-seg {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+    }
+    .mobile-nav-bar button {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .mobile-nav-bar .nav-seg button {
+      flex: 1;
+    }
+    .mobile-nav-bar .nav-zoom {
+      display: flex;
+      gap: 4px;
+    }
+    .mobile-nav-bar .nav-zoom button {
+      width: 38px;
+      padding: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .mobile-tip-badge {
+      text-align: center;
+      font-size: 10px;
+      color: rgba(255, 248, 236, 0.92);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+    @media (hover: none), (max-width: 920px) {
+      .mobile-nav-dock { display: flex; }
+      .hint { display: none; }
+    }
+
     @media (hover: none), (max-width: 768px) {
       .hint-desktop { display: none; }
       .hint-mobile { display: inline; }
@@ -446,6 +550,12 @@
         font-size: 10.5px;
         padding: 6px 3px;
         min-height: 32px;
+      }
+      .project-tabs button.tab-hero {
+        flex: 1 1 46%;
+        font-size: 11px;
+        padding: 7px 4px;
+        min-height: 35px;
       }
       .btn-grid {
         gap: 4px;
@@ -1262,9 +1372,34 @@
     <strong>Yönler:</strong> ↑ Kuzey (-Z) · ↓ Güney (+Z) · → Doğu (+X) · ← Batı (-X)
   </div>
   <div class="hint">
-    <span class="hint-desktop">Sol tık: Döndür · Sağ tık: Kaydır · Tekerlek: Yakınlaş/Uzaklaş</span>
+    <span class="hint-desktop">Sol tık: Döndür · Sağ tık: Kaydır · Tekerlek: Yakınlaş/Uzaklaş · Çift Tık: Oraya Uç</span>
     <span class="hint-mobile">1 parmak: Döndür · 2 parmak: Yakınlaş &amp; Kaydır</span>
   </div>
+
+  <div class="mobile-nav-dock hidden" id="mobile-nav-dock">
+    <div class="mobile-quick-zones" id="mobile-quick-zones">
+      <button type="button" class="mq-mode" id="mq-toggle-render">Maket ↔ Render</button>
+      <button type="button" class="active" data-mqcam="persp">Genel</button>
+      <button type="button" data-mqcam="north">Kuzey / Seyir</button>
+      <button type="button" data-mqcam="center">Camii / Ticaret</button>
+      <button type="button" data-mqcam="south">Güney / Park</button>
+      <button type="button" data-mqcam="west">Batı / Okul</button>
+      <button type="button" data-mqcam="top">Kuş Bakışı</button>
+    </div>
+    <div class="mobile-nav-bar">
+      <div class="nav-seg">
+        <button type="button" id="btn-touch-pan" title="1 parmakla haritada gez">✋ Gez</button>
+        <button type="button" id="btn-touch-orbit" class="active" title="1 parmakla döndür">🔄 Döndür</button>
+      </div>
+      <div class="nav-zoom">
+        <button type="button" id="btn-zoom-in" aria-label="Yakınlaş">＋</button>
+        <button type="button" id="btn-zoom-out" aria-label="Uzaklaş">－</button>
+        <button type="button" id="btn-nav-reset" aria-label="Genel Açı">🎯</button>
+      </div>
+    </div>
+    <div class="mobile-tip-badge">İpucu: Haritada herhangi bir yere çift dokunarak oraya uçabilirsiniz</div>
+  </div>
+
 
   <div class="modal-backdrop" id="img-plan-modal">
     <div class="modal-card">
@@ -1477,10 +1612,15 @@
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
+    controls.dampingFactor = 0.085;
+    controls.screenSpacePanning = false;
+    controls.panSpeed = 1.45;
+    controls.rotateSpeed = 0.72;
+    controls.zoomSpeed = 1.45;
+    controls.minDistance = 8;
     controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
     controls.target.set(0, 4.0, 11.5);
-    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
 
     // --- Yumuşak Kamera & Sahne Geçiş Motoru ---
     let camAnim = null;
@@ -2478,6 +2618,7 @@
     const introOverlay = document.getElementById('intro-overlay');
     document.getElementById('btn-enter-site').addEventListener('click', () => {
       introOverlay.classList.add('hidden');
+      setTimeout(updateMobileDockVisibility, 120);
     });
 
     // --- 12x10 ve 16x10 Kat Planı Görseli Modalı ---
@@ -4607,6 +4748,8 @@
         siteSeyirGroup.visible = proj === 'seyir';
         siteTicaretGroup.visible = proj === 'ticaret';
         siteTopluGroup.visible = isMaster;
+        controls.minDistance = isMaster ? 8 : 4;
+        updateMobileDockVisibility();
 
         // Yumuşak kamera & grup geçişi
         const flyDur = (prevProj !== proj) ? 880 : 650;
@@ -4679,11 +4822,144 @@
     btnClosePanel.addEventListener('click', () => {
       sidePanel.classList.add('collapsed');
       btnOpenPanel.classList.add('visible');
+      updateMobileDockVisibility();
     });
     btnOpenPanel.addEventListener('click', () => {
       sidePanel.classList.remove('collapsed');
       btnOpenPanel.classList.remove('visible');
+      updateMobileDockVisibility();
     });
+
+    // --- Mobil Gezinti Çubuğu, 1-Parmak Gez/Döndür & Çift Dokunuşla Odaklanma ---
+    const mobileNavDock = document.getElementById('mobile-nav-dock');
+    const mobileQuickZones = document.getElementById('mobile-quick-zones');
+    const btnTouchPan = document.getElementById('btn-touch-pan');
+    const btnTouchOrbit = document.getElementById('btn-touch-orbit');
+    let touchNavMode = 'orbit'; // 'orbit' | 'pan'
+    let zoomHoldDir = 0; // +1 zoom in, -1 zoom out, 0 idle
+
+    function updateMobileDockVisibility() {
+      if (!mobileNavDock) return;
+      const introClosed = introOverlay.classList.contains('hidden');
+      const panelCollapsed = sidePanel.classList.contains('collapsed');
+      const isMobileLike = window.innerWidth <= 920 || window.matchMedia('(hover: none)').matches;
+      const showDock = introClosed && (!isMobileLike || panelCollapsed);
+      mobileNavDock.classList.toggle('hidden', !showDock);
+      if (mobileQuickZones) {
+        const isMaster = (activeProject === 'toplu' || activeProject === 'render');
+        mobileQuickZones.style.display = isMaster ? 'flex' : 'none';
+      }
+      const mqToggle = document.getElementById('mq-toggle-render');
+      if (mqToggle) {
+        mqToggle.textContent = activeProject === 'render' ? 'Maket Görünümü' : 'Render Görünümü';
+      }
+    }
+
+    function setTouchNavMode(mode) {
+      touchNavMode = mode;
+      if (mode === 'pan') {
+        controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+        btnTouchPan.classList.add('active');
+        btnTouchOrbit.classList.remove('active');
+      } else {
+        controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+        btnTouchOrbit.classList.add('active');
+        btnTouchPan.classList.remove('active');
+      }
+    }
+
+    // Mobilde Tüm Alan açıldığında varsayılan olarak '✋ Gez' moduna geçmek çok daha rahat gezinme sağlar
+    if (window.innerWidth <= 920 || window.matchMedia('(hover: none)').matches) {
+      setTouchNavMode('pan');
+    }
+
+    btnTouchPan.addEventListener('click', () => setTouchNavMode('pan'));
+    btnTouchOrbit.addEventListener('click', () => setTouchNavMode('orbit'));
+
+    function attachHoldZoom(btn, dir) {
+      const start = (e) => { e.preventDefault(); camAnim = null; zoomHoldDir = dir; };
+      const stop = () => { zoomHoldDir = 0; };
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', stop);
+      btn.addEventListener('pointercancel', stop);
+      btn.addEventListener('pointerleave', stop);
+    }
+    attachHoldZoom(document.getElementById('btn-zoom-in'), 1);
+    attachHoldZoom(document.getElementById('btn-zoom-out'), -1);
+
+    document.getElementById('btn-nav-reset').addEventListener('click', () => {
+      if (activeProject === 'toplu' || activeProject === 'render') {
+        const p = camPresetsToplu.persp;
+        flyCameraTo(p.pos, p.target, 780);
+      } else if (activeProject === '10x8') applyCamera('persp');
+      else if (activeProject === '12x10') applyCamera12('persp');
+      else if (activeProject === '16x10') flyCameraTo(camPresets16.persp.pos, camPresets16.persp.target, 720);
+      else if (activeProject === 'seyir') flyCameraTo(camPresetsSeyir.persp.pos, camPresetsSeyir.persp.target, 720);
+      else if (activeProject === 'ticaret') flyCameraTo(camPresetsTicaret.persp.pos, camPresetsTicaret.persp.target, 720);
+    });
+
+    document.querySelectorAll('[data-mqcam]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mqcam]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const k = btn.dataset.mqcam;
+        const p = camPresetsToplu[k];
+        if (p) flyCameraTo(p.pos, p.target, 800);
+      });
+    });
+
+    document.getElementById('mq-toggle-render').addEventListener('click', () => {
+      const nextProj = activeProject === 'render' ? 'toplu' : 'render';
+      const targetTab = document.querySelector(`[data-project="${nextProj}"]`);
+      if (targetTab) targetTab.click();
+      updateMobileDockVisibility();
+    });
+
+    // Çift dokunuş / çift tıklama ile dokunulan binaya veya alana yumuşak uçuş
+    const focusRaycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+    function flyToScreenPoint(clientX, clientY) {
+      if (activeProject !== 'toplu' && activeProject !== 'render') return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      focusRaycaster.setFromCamera(pointerNDC, camera);
+      const hits = focusRaycaster.intersectObject(siteTopluGroup, true);
+      if (hits && hits.length > 0) {
+        const pt = hits[0].point;
+        const curDist = camera.position.distanceTo(controls.target);
+        const targetDist = Math.max(48, Math.min(135, curDist * 0.42));
+        const dir = camera.position.clone().sub(controls.target).normalize();
+        if (dir.y < 0.35) { dir.y = 0.45; dir.normalize(); }
+        const newPos = [
+          pt.x + dir.x * targetDist,
+          Math.max(pt.y + 18, pt.y + dir.y * targetDist),
+          pt.z + dir.z * targetDist
+        ];
+        const gY = getTopluZ(pt.x, pt.z);
+        const tgtY = Math.max(gY + 2.0, Math.min(gY + 22, pt.y));
+        flyCameraTo(newPos, [pt.x, tgtY, pt.z], 760);
+      }
+    }
+
+    renderer.domElement.addEventListener('dblclick', e => flyToScreenPoint(e.clientX, e.clientY));
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (e.pointerType !== 'touch') return;
+      const now = performance.now();
+      const dt = now - lastTapTime;
+      const move = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
+      if (dt > 40 && dt < 320 && move < 26) {
+        lastTapTime = 0;
+        flyToScreenPoint(e.clientX, e.clientY);
+      } else {
+        lastTapTime = now;
+        lastTapX = e.clientX;
+        lastTapY = e.clientY;
+      }
+    });
+
 
     // --- Cephe Tasarım Tarzı Geçişi (Geleneksel Eski <-> Modern Yeni) ---
     document.querySelectorAll('[data-style]').forEach(btn => {
@@ -4759,6 +5035,28 @@
         const e = 1 - Math.pow(1 - rawT, 3);
         revealAnim.grp.scale.setScalar(0.955 + 0.045 * e);
         if (rawT >= 1) { revealAnim.grp.scale.setScalar(1); revealAnim = null; }
+      }
+      if (zoomHoldDir !== 0) {
+        const vec = camera.position.clone().sub(controls.target);
+        const dist = vec.length();
+        const factor = zoomHoldDir > 0 ? 0.968 : 1.033;
+        const nextDist = Math.max(controls.minDistance || 8, Math.min(controls.maxDistance || 1850, dist * factor));
+        vec.setLength(nextDist);
+        camera.position.copy(controls.target).add(vec);
+      }
+      if ((activeProject === 'toplu' || activeProject === 'render') && !camAnim) {
+        controls.target.x = Math.max(-465, Math.min(465, controls.target.x));
+        controls.target.z = Math.max(-490, Math.min(490, controls.target.z));
+        const tgtGround = getTopluZ(controls.target.x, controls.target.z);
+        if (controls.target.y < tgtGround + 1.0) {
+          controls.target.y += (tgtGround + 2.5 - controls.target.y) * 0.25;
+        } else if (controls.target.y > tgtGround + 55) {
+          controls.target.y = tgtGround + 55;
+        }
+        const camGround = getTopluZ(camera.position.x, camera.position.z);
+        if (camera.position.y < camGround + 3.0) {
+          camera.position.y = camGround + 3.0;
+        }
       }
       scene.background.lerp(targetBgColor, 0.08);
       controls.update();
