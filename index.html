@@ -489,9 +489,11 @@
       letter-spacing: 0.02em;
       pointer-events: none;
     }
+    .hint-desktop-master { display: none; }
+    body.master-mode .hint-desktop-master { display: inline; }
     @media (hover: none), (max-width: 920px) {
-      .mobile-nav-dock { display: flex; }
-      .hint { display: none; }
+      body.master-mode .mobile-nav-dock { display: flex; }
+      body.master-mode .hint { display: none; }
     }
 
     @media (hover: none), (max-width: 768px) {
@@ -1408,7 +1410,7 @@
     <strong>Yönler:</strong> ↑ Kuzey (-Z) · ↓ Güney (+Z) · → Doğu (+X) · ← Batı (-X)
   </div>
   <div class="hint">
-    <span class="hint-desktop">Sol tık: Döndür · Sağ tık: Kaydır · Tekerlek: Yakınlaş/Uzaklaş · Çift Tık: Oraya Uç</span>
+    <span class="hint-desktop">Sol tık: Döndür · Sağ tık: Kaydır · Tekerlek: Yakınlaş/Uzaklaş<span class="hint-desktop-master"> · Çift Tık: Oraya Uç</span></span>
     <span class="hint-mobile">1 parmak: Döndür · 2 parmak: Yakınlaş &amp; Kaydır</span>
   </div>
 
@@ -4784,7 +4786,8 @@
         siteSeyirGroup.visible = proj === 'seyir';
         siteTicaretGroup.visible = proj === 'ticaret';
         siteTopluGroup.visible = isMaster;
-        controls.minDistance = isMaster ? 8 : 4;
+        document.body.classList.toggle('master-mode', isMaster);
+        applyControlsMode(isMaster);
         updateMobileDockVisibility();
 
         // Yumuşak kamera & grup geçişi
@@ -4874,15 +4877,38 @@
     let touchNavMode = 'orbit'; // 'orbit' | 'pan'
     let zoomHoldDir = 0; // +1 zoom in, -1 zoom out, 0 idle
 
+    function applyControlsMode(isMaster) {
+      zoomHoldDir = 0;
+      if (isMaster) {
+        controls.dampingFactor = 0.085;
+        controls.screenSpacePanning = false;
+        controls.panSpeed = 1.45;
+        controls.rotateSpeed = 0.72;
+        controls.zoomSpeed = 1.45;
+        controls.minDistance = 8;
+        controls.touches = touchNavMode === 'pan'
+          ? { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }
+          : { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+      } else {
+        controls.dampingFactor = 0.06;
+        controls.screenSpacePanning = true;
+        controls.panSpeed = 1.0;
+        controls.rotateSpeed = 1.0;
+        controls.zoomSpeed = 1.0;
+        controls.minDistance = 4;
+        controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+      }
+    }
+
     function updateMobileDockVisibility() {
       if (!mobileNavDock) return;
+      const isMaster = (activeProject === 'toplu' || activeProject === 'render');
       const introClosed = introOverlay.classList.contains('hidden');
       const panelCollapsed = sidePanel.classList.contains('collapsed');
       const isMobileLike = window.innerWidth <= 920 || window.matchMedia('(hover: none)').matches;
-      const showDock = introClosed && (!isMobileLike || panelCollapsed);
+      const showDock = introClosed && isMaster && (!isMobileLike || panelCollapsed);
       mobileNavDock.classList.toggle('hidden', !showDock);
       if (mobileQuickZones) {
-        const isMaster = (activeProject === 'toplu' || activeProject === 'render');
         mobileQuickZones.style.display = isMaster ? 'flex' : 'none';
       }
       const mqToggle = document.getElementById('mq-toggle-render');
@@ -4894,13 +4920,16 @@
     function setTouchNavMode(mode) {
       touchNavMode = mode;
       if (mode === 'pan') {
-        controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
         btnTouchPan.classList.add('active');
         btnTouchOrbit.classList.remove('active');
       } else {
-        controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
         btnTouchOrbit.classList.add('active');
         btnTouchPan.classList.remove('active');
+      }
+      if (activeProject === 'toplu' || activeProject === 'render') {
+        controls.touches = mode === 'pan'
+          ? { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }
+          : { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
       }
     }
 
@@ -4908,6 +4937,8 @@
     if (window.innerWidth <= 920 || window.matchMedia('(hover: none)').matches) {
       setTouchNavMode('pan');
     }
+    document.body.classList.add('master-mode');
+    applyControlsMode(true);
 
     btnTouchPan.addEventListener('click', () => setTouchNavMode('pan'));
     btnTouchOrbit.addEventListener('click', () => setTouchNavMode('orbit'));
